@@ -5,14 +5,20 @@
 #include <stddef.h>
 #include <stdio.h>
 
-typedef uint8_t  u8;
+typedef uint8_t u8;
 typedef uint16_t u16;
 
-#define MAX_LABELS        1024
-#define MAX_EQUS          512
+#define MAX_LABELS 1024
+#define MAX_EQUS 512
 #define MAX_INCLUDE_DEPTH 32
 
-typedef enum { R, I, M, J, P } InstrType;
+typedef enum {
+    R,
+    I,
+    M,
+    J,
+    P
+} InstrType;
 
 typedef struct {
     const char* mnemonic;

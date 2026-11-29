@@ -64,9 +64,11 @@ static void strip_comment(char* line) {
 }
 
 static char* trim(char* s) {
-    while (isspace((unsigned char)*s)) s++;
+    while (isspace((unsigned char)*s))
+        s++;
     char* end = s + strlen(s);
-    while (end > s && isspace((unsigned char)end[-1])) *--end = '\0';
+    while (end > s && isspace((unsigned char)end[-1]))
+        *--end = '\0';
     return s;
 }
 
@@ -125,9 +127,12 @@ static int parse_reg(const char* raw) {
     buf[sizeof(buf) - 1] = '\0';
     char* s = trim(buf);
 
-    if (!strcasecmp(s, "SP")) return 14;
-    if (!strcasecmp(s, "FP")) return 11;
-    if (!strcasecmp(s, "SR")) return 13;
+    if (!strcasecmp(s, "SP"))
+        return 14;
+    if (!strcasecmp(s, "FP"))
+        return 11;
+    if (!strcasecmp(s, "SR"))
+        return 13;
     if (toupper((unsigned char)s[0]) == 'R')
         return atoi(s + 1);
 
@@ -138,7 +143,8 @@ static int parse_reg(const char* raw) {
    If out_buf is non-NULL, appends bytes to it. Returns byte count or -1 on error. */
 static int parse_quoted_string(const char* args, ByteBuf* out_buf) {
     const char* p = strchr(args, '"');
-    if (!p) return -1;
+    if (!p)
+        return -1;
     p++;
 
     int len = 0;
@@ -147,32 +153,37 @@ static int parse_quoted_string(const char* args, ByteBuf* out_buf) {
         if (*p == '\\' && p[1]) {
             p++;
             switch (*p) {
-                case 'n':  ch = '\n'; break;
-                case 'r':  ch = '\r'; break;
-                case 't':  ch = '\t'; break;
-                case '0':  ch = '\0'; break;
+                case 'n': ch = '\n'; break;
+                case 'r': ch = '\r'; break;
+                case 't': ch = '\t'; break;
+                case '0': ch = '\0'; break;
                 case '\\': ch = '\\'; break;
-                case '"':  ch = '"';  break;
-                default:   ch = (u8)*p; break;
+                case '"': ch = '"'; break;
+                default: ch = (u8)*p; break;
             }
-        } else {
+        }
+        else {
             ch = (u8)*p;
         }
-        if (out_buf) buf_push(out_buf, ch);
+        if (out_buf)
+            buf_push(out_buf, ch);
         len++;
         p++;
     }
 
-    if (*p != '"') return -1;
+    if (*p != '"')
+        return -1;
     return len;
 }
 
 static int extract_filename(const char* args, char* out, size_t out_size) {
     const char* start = strchr(args, '"');
-    if (!start) return 0;
+    if (!start)
+        return 0;
     start++;
     const char* end = strchr(start, '"');
-    if (!end || (size_t)(end - start) >= out_size) return 0;
+    if (!end || (size_t)(end - start) >= out_size)
+        return 0;
 
     memcpy(out, start, (size_t)(end - start));
     out[end - start] = '\0';
@@ -183,11 +194,15 @@ static int count_csv_items(const char* args) {
     int count = 0;
     const char* p = args;
     while (*p) {
-        while (isspace((unsigned char)*p)) p++;
-        if (!*p) break;
+        while (isspace((unsigned char)*p))
+            p++;
+        if (!*p)
+            break;
         count++;
-        while (*p && *p != ',') p++;
-        if (*p == ',') p++;
+        while (*p && *p != ',')
+            p++;
+        if (*p == ',')
+            p++;
     }
     return count;
 }
@@ -236,7 +251,8 @@ static int pass1_file(const char* path, AsmState* st) {
     while (fgets(line, sizeof(line), fp)) {
         strip_comment(line);
         char* p = trim(line);
-        if (!*p) continue;
+        if (!*p)
+            continue;
 
         if (sscanf(p, "%255s", token) <= 0)
             continue;
@@ -383,7 +399,8 @@ static int pass2_file(const char* path, FILE* out, AsmState* st) {
     while (fgets(line, sizeof(line), fp)) {
         strip_comment(line);
         char* p = trim(line);
-        if (!*p) continue;
+        if (!*p)
+            continue;
 
         if (sscanf(p, "%255s", token) <= 0)
             continue;
@@ -420,7 +437,8 @@ static int pass2_file(const char* path, FILE* out, AsmState* st) {
                     if (is_word) {
                         buf_push(&st->data_buf, lo(val));
                         buf_push(&st->data_buf, hi(val));
-                    } else {
+                    }
+                    else {
                         buf_push(&st->data_buf, lo(val));
                     }
                     item = strtok(NULL, ",");
@@ -490,7 +508,8 @@ static int pass2_file(const char* path, FILE* out, AsmState* st) {
             if (instr->id == 12 || instr->id == 13) {
                 sscanf(args, "%255[^,], %15s", label, r1);
                 rs = parse_reg(r1);
-            } else {
+            }
+            else {
                 sscanf(args, "%255s", label);
             }
 
